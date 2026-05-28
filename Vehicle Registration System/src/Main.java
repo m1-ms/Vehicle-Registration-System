@@ -1,6 +1,7 @@
 import exception.*;
 import model.*;
 import service.RegistrationService;
+import util.InputValidator;
 
 import java.util.Scanner;
 
@@ -11,12 +12,19 @@ public class Main {
         RegistrationService service = new RegistrationService();
 
         // Now Data
-        service.registerVehicle(new Car("CAR-001", "Ahmed Ali", 2020, "ACTIVE",4));
-        service.registerVehicle(new Car("CAR-002", "Sara Kamel", 2024, "ACTIVE" , 2));
-        service.registerVehicle(new Truck("TRK-001", "Mohamed Said",2017, "ACTIVE", 50.5));
-        service.registerVehicle(new Truck("TRK-002", "Laila Nour", 2018, "ACTIVE" , 20.5));
-        service.registerVehicle(new Motorcycle("MOT-001", "Omar Fathi", 2023, "ACTIVE" , "Sport"));
-        service.registerVehicle(new Motorcycle("MOT-002", "Nadia Hamed", 2025, "ACTIVE","Cruiser"));
+        service.registerVehicle(new Car("CAR-001", "Ahmed Ali", 2019, "EXPIRED", 4));
+        service.registerVehicle(new Car("CAR-002", "Sara Kamel", 2023, "ACTIVE", 2));
+        service.registerVehicle(new Truck("TRK-001", "Mohamed Said", 2021, "ACTIVE", 10.0));
+        service.registerVehicle(new Truck("TRK-002", "Laila Nour", 2017, "EXPIRED", 5.5));
+        service.registerVehicle(new Motorcycle("MOT-001", "Omar Fathi", 2022, "ACTIVE", "Sport"));
+        service.registerVehicle(new Motorcycle("MOT-002", "Nadia Hamed", 2024, "ACTIVE", "Cruiser"));
+
+        // Extra Data
+        service.registerVehicle(new Car("CAR-003", "Ayman Mohamed", 2010, "EXPIRED" , 6));
+        service.registerVehicle(new Truck("TRK-003", "Mohamed Ayman", 2010, "EXPIRED" , 80.0));
+        service.registerVehicle(new Motorcycle("MOT-003", "Ahmed Ali", 2010, "EXPIRED","Off-Road"));
+
+
 
         while (true) {
             printMenu();
@@ -44,6 +52,11 @@ public class Main {
                         scanner.nextLine();
 
                         try {
+                            InputValidator.validatePlateNumber(plate.toUpperCase());
+                            InputValidator.validateOwnerName(owner);
+                            InputValidator.validateVehicleType(type);
+                            InputValidator.validateYear(year);
+
                             if (type.equalsIgnoreCase("Car")) {
                                 System.out.print(" Number of Doors : ");
                                 int doors = scanner.nextInt();
@@ -69,7 +82,7 @@ public class Main {
                         }
                         break;
 
-                    // Search
+                        // Search
 
                     case 2:
                         System.out.print(" Enter Plate Number : ");
@@ -81,7 +94,7 @@ public class Main {
                         }
                         break;
 
-                    // Update Owner
+                        // Update Owner
 
                     case 3:
                         System.out.print(" Enter Plate Number : ");
@@ -95,7 +108,7 @@ public class Main {
                         }
                         break;
 
-                    // Delete
+                        // Delete
 
                     case 4:
                         System.out.print(" Enter Plate Number : ");
@@ -107,7 +120,7 @@ public class Main {
                         }
                         break;
 
-                    // List All
+                        // List All
 
                     case 5:
                         System.out.println(" --- All Vehicles --- ");
@@ -116,7 +129,36 @@ public class Main {
                         }
                         break;
 
-                    // Exit
+                        // Filter by Type
+
+                    case 6:
+                        System.out.print(" Enter Type [ Car / Truck / Motorcycle ] : ");
+                        String filterType = scanner.nextLine();
+                        service.filterByType(filterType).forEach(System.out::println);
+                        break;
+
+                        // Owner History
+
+                    case 7:
+                        System.out.print(" Enter Owner Name : ");
+                        String ownerSearch = scanner.nextLine();
+                        service.getVehiclesByOwner(ownerSearch).forEach(System.out:: println);
+                        break;
+
+                        // Expired Registrations
+
+                    case 8:
+                        System.out.println(" --- Expired Registrations --- ");
+                        service.getExpiredRegistrations(2026).forEach(System.out::println);
+                        break;
+
+                    // Statistics Report
+
+                    case 9:
+                        service.printStatistics();
+                        break;
+
+                        // Exit
 
                     case 0:
                         System.out.println(" Goodbye!");
@@ -128,7 +170,7 @@ public class Main {
                 }
 
             } catch (java.util.InputMismatchException e) {
-                System.out.println(" Invalid input. PLS Enter a Number.");
+                System.out.println(" Invalid input , PLS Enter a Number.");
                 scanner.nextLine();
             }
         }
@@ -138,6 +180,7 @@ public class Main {
         System.out.println(" ـــــــــــــــــــــــــــــــــــــــــــــــــــ ");
         System.out.println("     VEHICLE SYSTEM  ");   // Version 1.01
         System.out.println(" ـــــــــــــــــــــــــــــــــــــــــــــــــــ ");
+
         // Version 1.01
         System.out.println("1. Register New Vehicle");
         System.out.println("2. Search Vehicle by Plate");
@@ -146,10 +189,10 @@ public class Main {
         System.out.println("5. List All Vehicles");
 
         // Version 1.02
-//        System.out.println("6. Filter by Vehicle Type");
-//        System.out.println("7. Show Owner History");
-//        System.out.println("8. Show Expired Registrations");
-//        System.out.println("9. Statistics Report");
+        System.out.println("6. Filter by Vehicle Type");
+        System.out.println("7. Show Owner History");
+        System.out.println("8. Show Expired Registrations");
+        System.out.println("9. Statistics Report");
 
         System.out.println("0. Exit");
         System.out.println(" ـــــــــــــــــــــــــــــــــــــــــــــــــــ ");
